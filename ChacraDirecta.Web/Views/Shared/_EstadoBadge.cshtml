@@ -1,0 +1,17 @@
+@model string
+@{
+    var (cls, texto) = Model switch
+    {
+        "Pendiente" => ("badge-warn", "Pendiente"),
+        "Aceptado" => ("badge-info", "Aceptado"),
+        "Preparado" => ("badge-info", "Preparado"),
+        "Entregado" => ("badge-ok", "Entregado"),
+        "Rechazado" => ("badge-bad", "Rechazado"),
+        "Cancelado" => ("badge-bad", "Cancelado"),
+        "Confirmada" => ("badge-info", "En curso"),
+        "Entregada" => ("badge-ok", "Entregada"),
+        "Cancelada" => ("badge-bad", "Cancelada"),
+        _ => ("badge-off", Model)
+    };
+}
+<span class="badge @cls">@texto</span>

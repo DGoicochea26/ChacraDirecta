@@ -1,0 +1,75 @@
+@model DashboardAdminModel
+@{
+    ViewData["Title"] = "Panel del administrador";
+    var r = Model.Resumen;
+    var maxCat = Math.Max(1, Model.PorCategoria.Count == 0 ? 1 : Model.PorCategoria.Max(c => c.Total));
+    var maxRol = Math.Max(1, Model.PorRol.Count == 0 ? 1 : Model.PorRol.Max(c => c.Total));
+}
+<header class="page-head">
+    <div>
+        <h1>Panel del administrador</h1>
+        <p class="text-muted mb-0">Hola, @User.Identity!.Name. Este es el estado actual de la plataforma.</p>
+    </div>
+</header>
+
+<div class="row g-3 mb-4">
+    <div class="col-6 col-xl-3"><div class="stat-card"><div class="stat-icon"><i class="bi bi-people"></i></div><div><div class="stat-value">@r.UsuariosActivos</div><div class="stat-label">Usuarios activos</div></div></div></div>
+    <div class="col-6 col-xl-3"><div class="stat-card"><div class="stat-icon"><i class="bi bi-person-workspace"></i></div><div><div class="stat-value">@r.ProductoresActivos</div><div class="stat-label">Productores activos</div></div></div></div>
+    <div class="col-6 col-xl-3"><div class="stat-card"><div class="stat-icon"><i class="bi bi-basket"></i></div><div><div class="stat-value">@r.ProductosActivos</div><div class="stat-label">Productos activos</div></div></div></div>
+    <div class="col-6 col-xl-3"><div class="stat-card"><div class="stat-icon"><i class="bi bi-box-seam"></i></div><div><div class="stat-value">@r.LotesVigentes</div><div class="stat-label">Lotes vigentes con stock</div></div></div></div>
+    <div class="col-6 col-xl-3"><div class="stat-card warn"><div class="stat-icon"><i class="bi bi-hourglass-split"></i></div><div><div class="stat-value">@r.LotesPorVencer</div><div class="stat-label">Lotes por vencer (≤ 2 días)</div></div></div></div>
+    <div class="col-6 col-xl-3"><div class="stat-card"><div class="stat-icon"><i class="bi bi-cash-coin"></i></div><div><div class="stat-value">S/ @r.ValorInventario.ToString("N2")</div><div class="stat-label">Valor del inventario vigente</div></div></div></div>
+    <div class="col-6 col-xl-3"><div class="stat-card"><div class="stat-icon"><i class="bi bi-tags"></i></div><div><div class="stat-value">@r.CategoriasActivas</div><div class="stat-label">Categorías activas</div></div></div></div>
+    <div class="col-6 col-xl-3"><div class="stat-card"><div class="stat-icon"><i class="bi bi-geo-alt"></i></div><div><div class="stat-value">@r.ZonasActivas</div><div class="stat-label">Zonas de entrega activas</div></div></div></div>
+</div>
+
+<div class="row g-3">
+    <div class="col-lg-6">
+        <div class="card-soft p-4 h-100">
+            <h5 class="mb-3">Productos activos por categoría</h5>
+            @if (Model.PorCategoria.Count == 0) { <p class="text-muted mb-0">Aún no hay categorías activas.</p> }
+            @foreach (var c in Model.PorCategoria)
+            {
+                <div class="bar-row">
+                    <div class="bar-label"><span>@c.Nombre</span><strong>@c.Total</strong></div>
+                    <div class="bar-track"><div class="bar-fill" style="width:@((c.Total * 100) / maxCat)%"></div></div>
+                </div>
+            }
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="card-soft p-4 h-100">
+            <h5 class="mb-3">Usuarios activos por rol</h5>
+            @foreach (var c in Model.PorRol)
+            {
+                <div class="bar-row">
+                    <div class="bar-label"><span>@c.Nombre</span><strong>@c.Total</strong></div>
+                    <div class="bar-track"><div class="bar-fill" style="width:@((c.Total * 100) / maxRol)%"></div></div>
+                </div>
+            }
+        </div>
+    </div>
+    <div class="col-12">
+        <div class="card-soft">
+            <div class="p-4 pb-2"><h5 class="mb-0">Lotes próximos a vencer</h5><small class="text-muted">Vencen en los próximos 3 días y aún tienen stock</small></div>
+            @if (Model.PorVencer.Count == 0)
+            {
+                <div class="empty-state"><i class="bi bi-check2-circle"></i><div>No hay lotes por vencer en los próximos 3 días.</div></div>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-modern align-middle mb-0">
+                        <thead><tr><th>Producto</th><th>Productor</th><th>Vence</th><th>Stock</th></tr></thead>
+                        <tbody>
+                        @foreach (var l in Model.PorVencer)
+                        {
+                            <tr><td class="fw-semibold">@l.Producto</td><td>@l.Productor</td><td>@l.FechaVencimiento.ToString("dd/MM/yyyy")</td><td>@l.StockActual.ToString("0.##") @l.UnidadMedida</td></tr>
+                        }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+</div>

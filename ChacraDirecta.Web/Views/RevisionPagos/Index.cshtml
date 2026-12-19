@@ -1,0 +1,82 @@
+@{
+    ViewData["Title"] = "Revisión de pagos";
+}
+<header class="page-head">
+    <div>
+        <h1>Revisión de pagos</h1>
+        <p class="text-muted mb-0">Revisa los comprobantes enviados por los clientes y aprueba o rechaza cada pago.</p>
+    </div>
+</header>
+
+<div class="row g-3 mb-3 kpi-row">
+    <div class="col-6 col-xl-3"><div class="stat-card warn"><div class="stat-icon"><i class="bi bi-inbox"></i></div><div><div class="stat-value" id="kEnv">–</div><div class="stat-label">Comprobantes por revisar</div></div></div></div>
+    <div class="col-6 col-xl-3"><div class="stat-card"><div class="stat-icon"><i class="bi bi-search"></i></div><div><div class="stat-value" id="kRev">–</div><div class="stat-label">En revisión</div></div></div></div>
+    <div class="col-6 col-xl-3"><div class="stat-card"><div class="stat-icon"><i class="bi bi-check2-circle"></i></div><div><div class="stat-value" id="kApr">–</div><div class="stat-label">Aprobados</div></div></div></div>
+    <div class="col-6 col-xl-3"><div class="stat-card"><div class="stat-icon"><i class="bi bi-cash-coin"></i></div><div><div class="stat-value" id="kImp">–</div><div class="stat-label">Importe aprobado · <span id="kRec">0</span> rechazados</div></div></div></div>
+</div>
+
+<div class="card-soft">
+    <div class="toolbar">
+        <div class="input-group search-box">
+            <span class="input-group-text bg-white"><i class="bi bi-search"></i></span>
+            <input type="search" id="fQ" class="form-control" placeholder="Pedido, cliente o n.º de operación…" autocomplete="off" />
+        </div>
+        <select id="fEstado" class="form-select">
+            <option value="">Todos los estados</option>
+            <option value="Enviado">Comprobante enviado</option>
+            <option value="EnRevision">En revisión</option>
+            <option value="Aprobado">Pago aprobado</option>
+            <option value="Rechazado">Pago rechazado</option>
+        </select>
+        <input type="date" id="fDesde" class="form-control w-auto" title="Enviados desde" />
+        <input type="date" id="fHasta" class="form-control w-auto" title="Enviados hasta" />
+        <button type="button" class="btn btn-outline-secondary" data-clear-filters><i class="bi bi-x-circle"></i> Limpiar</button>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-modern align-middle">
+            <thead><tr><th>Pedido</th><th>Cliente</th><th>Método</th><th>N.º operación</th><th>Fecha de pago</th><th>Enviado</th><th class="text-end">Importe</th><th>Estado</th><th></th></tr></thead>
+            <tbody id="tbl"></tbody>
+        </table>
+    </div>
+    <partial name="_TableFooter" />
+</div>
+
+<div class="modal fade" id="mdlPago" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-xl modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Detalle del pago</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+            </div>
+            <div class="modal-body" id="pagoBody"></div>
+            <div class="modal-footer" id="pagoFooter"></div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="mdlMotivo" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <form class="modal-content" id="frmMotivo" novalidate>
+            <div class="modal-header">
+                <h5 class="modal-title">Rechazar pago</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+            </div>
+            <div class="modal-body">
+                <div class="alert alert-danger form-alert d-none py-2"></div>
+                <input type="hidden" id="motPago" />
+                <p class="text-muted small">El cliente verá este motivo y podrá enviar un nuevo comprobante.</p>
+                <label class="form-label" for="motivo">Motivo</label>
+                <textarea id="motivo" name="motivo" class="form-control" rows="3" maxlength="200" required></textarea>
+                <div class="invalid-feedback">Indica el motivo (máximo 200 caracteres).</div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-light" data-bs-dismiss="modal">Volver</button>
+                <button type="submit" class="btn btn-danger"><i class="bi bi-x-circle"></i> Rechazar pago</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/pages/revision-pagos.js" asp-append-version="true"></script>
+}

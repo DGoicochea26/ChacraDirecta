@@ -1,0 +1,64 @@
+@{
+    ViewData["Title"] = "Zonas de entrega";
+}
+<header class="page-head">
+    <div>
+        <h1>Zonas de entrega</h1>
+        <p class="text-muted mb-0">Define las zonas geográficas y el costo de envío a cada una.</p>
+    </div>
+    <button class="btn btn-chacra" id="btnNew"><i class="bi bi-plus-lg"></i> Nueva zona</button>
+</header>
+<div class="card-soft">
+    <div class="toolbar">
+        <div class="input-group search-box">
+            <span class="input-group-text bg-white"><i class="bi bi-search"></i></span>
+            <input type="search" id="fQ" class="form-control" placeholder="Buscar zona…" autocomplete="off" />
+        </div>
+        <select id="fEstado" class="form-select"><option value="">Todos los estados</option><option value="true">Activas</option><option value="false">Inactivas</option></select>
+        <button type="button" class="btn btn-outline-secondary" data-clear-filters title="Limpiar filtros"><i class="bi bi-x-circle"></i> Limpiar</button>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-modern align-middle">
+            <thead><tr><th>Zona</th><th>Costo de envío</th><th>Productores</th><th>Estado</th><th></th></tr></thead>
+            <tbody id="tbl"></tbody>
+        </table>
+    </div>
+    <partial name="_TableFooter" />
+</div>
+
+<div class="modal fade" id="mdlForm" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered ">
+        <form class="modal-content" id="frm" novalidate>
+            <div class="modal-header">
+                <h5 class="modal-title"></h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+            </div>
+            <div class="modal-body">
+                <div class="alert alert-danger form-alert d-none py-2"></div>
+<input type="hidden" id="zonaId" name="zonaId" />
+<div class="mb-3">
+<label class="form-label" for="nombre">Nombre de la zona</label>
+<input type="text" id="nombre" name="nombre" class="form-control" required maxlength="60" />
+<div class="invalid-feedback" data-error-for="nombre">Ingresa el nombre de la zona.</div>
+</div>
+<div class="mb-3">
+<label class="form-label" for="costoEnvio">Costo de envío (S/)</label>
+<input type="number" id="costoEnvio" name="costoEnvio" class="form-control" required min="0" max="999.99" step="0.01" />
+<div class="invalid-feedback" data-error-for="costoEnvio">Ingresa un costo entre 0 y 999.99.</div>
+</div>
+<div class="form-check form-switch">
+    <input class="form-check-input" type="checkbox" id="activo" name="activo" checked />
+    <label class="form-check-label" for="activo">Zona activa</label>
+</div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancelar</button>
+                <button type="submit" class="btn btn-chacra"><i class="bi bi-check-lg"></i> Guardar</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/pages/zonas.js" asp-append-version="true"></script>
+}

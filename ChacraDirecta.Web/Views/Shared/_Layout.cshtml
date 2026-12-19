@@ -1,0 +1,107 @@
+@using System.Security.Claims
+@{
+    var ctrl = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
+    var action = ViewContext.RouteData.Values["action"]?.ToString() ?? "";
+    string Act(params string[] names) => names.Contains(ctrl) ? "active" : "";
+    var esAdmin = User.IsInRole(Roles.Administrador);
+    var esProductor = User.IsInRole(Roles.Productor);
+    var esCliente = User.IsInRole(Roles.Cliente);
+}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@ViewData["Title"] · Chacra Directa</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+    <link href="~/css/chacra.css" rel="stylesheet" asp-append-version="true" />
+</head>
+<body>
+@if (User.Identity?.IsAuthenticated == true)
+{
+    @Html.AntiForgeryToken()
+    <div class="app-shell">
+        <aside class="sidebar" id="sidebar">
+            <a class="brand" asp-controller="Dashboard" asp-action="Index">
+                <i class="bi bi-flower2"></i> Chacra Directa
+            </a>
+            <nav class="nav flex-column mt-3">
+                <a class="nav-link @Act("Dashboard")" asp-controller="Dashboard" asp-action="Index"><i class="bi bi-speedometer2"></i> Panel</a>
+                @if (esAdmin)
+                {
+                    <div class="nav-section">Administración</div>
+                    <a class="nav-link @Act("Usuarios")" asp-controller="Usuarios" asp-action="Index"><i class="bi bi-people"></i> Usuarios</a>
+                    <a class="nav-link @Act("Productores")" asp-controller="Productores" asp-action="Index"><i class="bi bi-person-workspace"></i> Productores</a>
+                    <a class="nav-link @Act("Zonas")" asp-controller="Zonas" asp-action="Index"><i class="bi bi-geo-alt"></i> Zonas</a>
+                    <div class="nav-section">Catálogo</div>
+                    <a class="nav-link @Act("Categorias")" asp-controller="Categorias" asp-action="Index"><i class="bi bi-tags"></i> Categorías</a>
+                    <a class="nav-link @Act("Productos")" asp-controller="Productos" asp-action="Index"><i class="bi bi-basket"></i> Productos</a>
+                    <a class="nav-link @Act("Lotes")" asp-controller="Lotes" asp-action="Index"><i class="bi bi-box-seam"></i> Lotes</a>
+                    <div class="nav-section">Operaciones</div>
+                    <a class="nav-link @Act("Pedidos")" asp-controller="Pedidos" asp-action="Index"><i class="bi bi-receipt"></i> Pedidos</a>
+                    <a class="nav-link @Act("RevisionPagos")" asp-controller="RevisionPagos" asp-action="Index"><i class="bi bi-patch-check"></i> Revisión de pagos <span id="pagoBadge" class="badge nav-badge d-none"></span></a>
+                    <a class="nav-link @Act("Catalogo")" asp-controller="Catalogo" asp-action="Index"><i class="bi bi-shop"></i> Vista de tienda</a>
+                }
+                @if (esProductor)
+                {
+                    <div class="nav-section">Mi chacra</div>
+                    <a class="nav-link @Act("Productos")" asp-controller="Productos" asp-action="Index"><i class="bi bi-basket"></i> Mis productos</a>
+                    <a class="nav-link @Act("Lotes")" asp-controller="Lotes" asp-action="Index"><i class="bi bi-box-seam"></i> Mis lotes</a>
+                    <a class="nav-link @Act("Pedidos")" asp-controller="Pedidos" asp-action="Index"><i class="bi bi-receipt"></i> Pedidos recibidos <span id="pedBadge" class="badge nav-badge d-none"></span></a>
+                }
+                @if (esCliente)
+                {
+                    <a class="nav-link @Act("Catalogo")" asp-controller="Catalogo" asp-action="Index"><i class="bi bi-shop"></i> Catálogo</a>
+                    <a class="nav-link @Act("Carrito")" asp-controller="Carrito" asp-action="Index"><i class="bi bi-cart3"></i> Mi carrito <span id="cartBadge" class="badge nav-badge d-none"></span></a>
+                    <a class="nav-link @Act("MisPedidos")" asp-controller="MisPedidos" asp-action="Index"><i class="bi bi-bag-check"></i> Mis pedidos</a>
+                    <a class="nav-link @Act("Pagos")" asp-controller="Pagos" asp-action="Index"><i class="bi bi-credit-card"></i> Mis pagos</a>
+                }
+            </nav>
+            <div class="sidebar-footer">
+                <div class="small text-uppercase opacity-75">@User.FindFirst(ClaimTypes.Role)?.Value</div>
+                <div class="fw-semibold">@User.Identity!.Name</div>
+                <form asp-controller="Account" asp-action="Logout" method="post" class="mt-2">
+                    <button class="btn btn-sm btn-outline-light w-100"><i class="bi bi-box-arrow-right"></i> Cerrar sesión</button>
+                </form>
+            </div>
+        </aside>
+        <main class="content">
+            <button class="btn btn-light d-lg-none mb-3" id="btnSidebar"><i class="bi bi-list"></i> Menú</button>
+            @RenderBody()
+        </main>
+    </div>
+}
+else
+{
+    @RenderBody()
+}
+
+<div class="toast-container position-fixed top-0 end-0 p-3" id="toastHost"></div>
+@if (TempData["Success"] is string ok) { <div id="tempSuccess" data-msg="@ok" hidden></div> }
+@if (TempData["Error"] is string err) { <div id="tempError" data-msg="@err" hidden></div> }
+
+<div class="modal fade" id="confirmModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-sm">
+        <div class="modal-content">
+            <div class="modal-body text-center p-4">
+                <i class="bi bi-exclamation-triangle text-warning display-5"></i>
+                <h5 class="confirm-title mt-2"></h5>
+                <p class="confirm-msg text-muted mb-4"></p>
+                <button type="button" class="btn btn-light me-2" data-bs-dismiss="modal">Cancelar</button>
+                <button type="button" class="btn confirm-ok btn-chacra">Aceptar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jquery-validation@1.20.0/dist/jquery.validate.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jquery-validation-unobtrusive@4.0.0/dist/jquery.validate.unobtrusive.min.js"></script>
+<script src="~/js/site.js" asp-append-version="true"></script>
+<script src="~/js/chacra-crud.js" asp-append-version="true"></script>
+<script src="~/js/cart.js" asp-append-version="true"></script>
+@await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

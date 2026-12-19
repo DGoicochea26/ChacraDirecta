@@ -1,0 +1,36 @@
+@{
+    ViewData["Title"] = "Mis pedidos";
+}
+<header class="page-head">
+    <div>
+        <h1>Mis pedidos</h1>
+        <p class="text-muted mb-0">Consulta el estado de tus compras y el detalle de cada una.</p>
+    </div>
+    <a class="btn btn-chacra" asp-controller="Catalogo" asp-action="Index"><i class="bi bi-shop"></i> Ir al catálogo</a>
+</header>
+<div class="card-soft">
+    <div class="toolbar">
+        <div class="input-group search-box">
+            <span class="input-group-text bg-white"><i class="bi bi-search"></i></span>
+            <input type="search" id="fQ" class="form-control" placeholder="Buscar por código (CD-…)" autocomplete="off" />
+        </div>
+        <select id="fEstado" class="form-select">
+            <option value="">Todos los estados</option>
+            <option value="Confirmada">En curso</option>
+            <option value="Entregada">Entregadas</option>
+            <option value="Cancelada">Canceladas</option>
+        </select>
+        <button type="button" class="btn btn-outline-secondary" data-clear-filters><i class="bi bi-x-circle"></i> Limpiar</button>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-modern align-middle">
+            <thead><tr><th>Código</th><th>Fecha</th><th>Entrega</th><th>Zona</th><th>Importe</th><th>Estado</th><th>Avance</th><th></th></tr></thead>
+            <tbody id="tbl"></tbody>
+        </table>
+    </div>
+    <partial name="_TableFooter" />
+</div>
+
+@section Scripts {
+    <script src="~/js/pages/mispedidos.js" asp-append-version="true"></script>
+}

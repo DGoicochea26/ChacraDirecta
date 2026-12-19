@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="ChacraDirecta.Tests/ChacraDirecta.Tests.csproj" />
+  <Project Path="ChacraDirecta.Web/ChacraDirecta.Web.csproj" />
+</Solution>

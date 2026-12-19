@@ -1,0 +1,95 @@
+@{
+    var esAdmin = User.IsInRole(Roles.Administrador);
+}
+@{
+    ViewData["Title"] = "Productos";
+}
+<header class="page-head">
+    <div>
+        <h1>Productos</h1>
+        <p class="text-muted mb-0">@(esAdmin ? "Catálogo completo de productos de todos los productores." : "Los productos que publicas en tu chacra.")</p>
+    </div>
+    <button class="btn btn-chacra" id="btnNew"><i class="bi bi-plus-lg"></i> Nuevo producto</button>
+</header>
+<div class="card-soft">
+    <div class="toolbar">
+        <div class="input-group search-box">
+            <span class="input-group-text bg-white"><i class="bi bi-search"></i></span>
+            <input type="search" id="fQ" class="form-control" placeholder="Buscar producto…" autocomplete="off" />
+        </div>
+        <select id="fCategoria" class="form-select"><option value="">Todas las categorías</option></select>
+        @if (esAdmin) { <select id="fProductor" class="form-select"><option value="">Todos los productores</option></select> }
+        <select id="fEstado" class="form-select"><option value="">Todos los estados</option><option value="true">Activos</option><option value="false">Inactivos</option></select>
+        <button type="button" class="btn btn-outline-secondary" data-clear-filters title="Limpiar filtros"><i class="bi bi-x-circle"></i> Limpiar</button>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-modern align-middle">
+            <thead><tr><th>Producto</th><th>Categoría</th>@if (esAdmin) { <th>Productor</th> }<th>Precio desde</th><th>Stock vigente</th><th>Estado</th><th></th></tr></thead>
+            <tbody id="tbl"></tbody>
+        </table>
+    </div>
+    <partial name="_TableFooter" />
+</div>
+
+<div class="modal fade" id="mdlForm" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <form class="modal-content" id="frm" novalidate>
+            <div class="modal-header">
+                <h5 class="modal-title"></h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+            </div>
+            <div class="modal-body">
+                <div class="alert alert-danger form-alert d-none py-2"></div>
+<input type="hidden" id="productoId" name="productoId" />
+<div class="row g-3">
+@if (esAdmin)
+{
+<div class="col-12">
+<label class="form-label" for="productorId">Productor</label>
+<select id="productorId" name="productorId" class="form-select" ><option value="">Selecciona…</option></select>
+<div class="invalid-feedback" data-error-for="productorId">Selecciona el productor.</div>
+</div>
+}
+<div class="col-md-8">
+<label class="form-label" for="nombre">Nombre del producto</label>
+<input type="text" id="nombre" name="nombre" class="form-control" required maxlength="100" />
+<div class="invalid-feedback" data-error-for="nombre">Ingresa el nombre del producto.</div>
+</div>
+<div class="col-md-4">
+<label class="form-label" for="unidadMedida">Unidad de medida</label>
+<select id="unidadMedida" name="unidadMedida" class="form-select" required><option value="">Selecciona…</option><option value="kg">kg</option><option value="unidad">unidad</option><option value="atado">atado</option><option value="docena">docena</option><option value="bolsa">bolsa</option><option value="caja">caja</option><option value="litro">litro</option><option value="saco">saco</option></select>
+<div class="invalid-feedback" data-error-for="unidadMedida">Selecciona la unidad.</div>
+</div>
+<div class="col-12">
+<label class="form-label" for="categoriaId">Categoría</label>
+<select id="categoriaId" name="categoriaId" class="form-select" required><option value="">Selecciona…</option></select>
+<div class="invalid-feedback" data-error-for="categoriaId">Selecciona una categoría.</div>
+</div>
+<div class="col-12">
+<label class="form-label" for="descripcion">Descripción</label>
+<textarea id="descripcion" name="descripcion" class="form-control" rows="2" maxlength="300"></textarea>
+<div class="invalid-feedback" data-error-for="descripcion">Máximo 300 caracteres.</div>
+</div>
+<div class="col-12">
+<label class="form-label" for="imagenUrl">Imagen (URL, opcional)</label>
+<input type="url" id="imagenUrl" name="imagenUrl" class="form-control" maxlength="300" placeholder="https://…" />
+<div class="invalid-feedback" data-error-for="imagenUrl">Ingresa una URL válida que empiece con https://</div>
+</div>
+<div class="col-12"><div class="form-check form-switch">
+    <input class="form-check-input" type="checkbox" id="activo" name="activo" checked />
+    <label class="form-check-label" for="activo">Producto activo</label>
+</div></div>
+</div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancelar</button>
+                <button type="submit" class="btn btn-chacra"><i class="bi bi-check-lg"></i> Guardar</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <script>window.PAGE = { esAdmin: @(esAdmin ? "true" : "false") };</script>
+    <script src="~/js/pages/productos.js" asp-append-version="true"></script>
+}

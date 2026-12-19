@@ -1,0 +1,73 @@
+@model CompraDetalleModel
+@{
+    var c = Model.Cabecera;
+    ViewData["Title"] = "Pedido " + c.Codigo;
+}
+<a asp-action="Index" class="text-decoration-none d-inline-block mb-3"><i class="bi bi-arrow-left"></i> Mis pedidos</a>
+<header class="page-head">
+    <div>
+        <h1>Pedido @c.Codigo <partial name="_EstadoBadge" model="@c.Estado" /></h1>
+        <p class="text-muted mb-0">Realizado el @c.FechaCompra.ToString("dd/MM/yyyy HH:mm")</p>
+    </div>
+    <a class="btn btn-chacra" asp-controller="Pagos" asp-action="Compra" asp-route-id="@c.CompraId"><i class="bi bi-credit-card"></i> Pago</a>
+</header>
+
+<div class="row g-3 mb-3">
+    <div class="col-lg-8">
+        <div class="card-soft p-4 h-100">
+            <h5>Datos de entrega</h5>
+            <div class="row">
+                <div class="col-sm-6"><small class="text-muted d-block">Fecha de entrega</small>@c.FechaEntrega.ToString("dd/MM/yyyy")</div>
+                <div class="col-sm-6"><small class="text-muted d-block">Zona</small>@c.Zona</div>
+                <div class="col-12 mt-2"><small class="text-muted d-block">Dirección</small>@c.DireccionEntrega</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="summary-card" style="position:static">
+            <h5 class="mb-3">Importes</h5>
+            <div class="summary-row"><span>Productos</span><span>S/ @c.Subtotal.ToString("N2")</span></div>
+            <div class="summary-row"><span>Envío</span><span>S/ @c.CostoEnvio.ToString("N2")</span></div>
+            <div class="summary-row summary-total"><span>Total</span><span>S/ @c.Total.ToString("N2")</span></div>
+            @if (c.TotalVigente != c.Total)
+            {
+                <div class="summary-row text-muted small mt-2"><span>Total vigente (sin partes rechazadas o canceladas)</span><span>S/ @c.TotalVigente.ToString("N2")</span></div>
+            }
+        </div>
+    </div>
+</div>
+
+@foreach (var p in Model.Pedidos)
+{
+    var lineas = Model.Lineas.Where(l => l.PedidoId == p.PedidoId).ToList();
+    <div class="card-soft mb-3">
+        <div class="p-3 px-4 d-flex flex-wrap justify-content-between align-items-center gap-2 border-bottom">
+            <div>
+                <div class="fw-semibold"><i class="bi bi-person-workspace text-chacra"></i> @p.Productor <small class="text-muted fw-normal">· @p.Ubicacion</small></div>
+                <small class="text-muted">Parte @p.Codigo · actualizado @p.FechaActualizacion.ToString("dd/MM/yyyy HH:mm")</small>
+            </div>
+            <partial name="_EstadoBadge" model="@p.Estado" />
+        </div>
+        @if ((p.Estado == "Rechazado" || p.Estado == "Cancelado") && !string.IsNullOrWhiteSpace(p.Motivo))
+        {
+            <div class="alert alert-danger rounded-0 mb-0 py-2 small"><strong>Motivo:</strong> @p.Motivo. El stock fue devuelto y esta parte no se cobra.</div>
+        }
+        <div class="table-responsive">
+            <table class="table table-modern align-middle mb-0">
+                <thead><tr><th>Producto</th><th class="text-end">Cantidad</th><th class="text-end">Precio unitario</th><th class="text-end">Importe</th></tr></thead>
+                <tbody>
+                @foreach (var l in lineas)
+                {
+                    <tr>
+                        <td class="fw-semibold">@l.Producto</td>
+                        <td class="text-end">@l.Cantidad.ToString("0.##") @l.UnidadMedida</td>
+                        <td class="text-end">S/ @l.PrecioUnitario.ToString("N2")</td>
+                        <td class="text-end">S/ @l.Importe.ToString("N2")</td>
+                    </tr>
+                }
+                </tbody>
+                <tfoot><tr><td colspan="3" class="text-end fw-semibold">Subtotal de esta parte</td><td class="text-end fw-semibold">S/ @p.Subtotal.ToString("N2")</td></tr></tfoot>
+            </table>
+        </div>
+    </div>
+}

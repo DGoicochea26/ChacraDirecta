@@ -1,0 +1,122 @@
+@model PagoCompraModel
+@inject IConfiguration Config
+@{
+    var c = Model.Compra;
+    ViewData["Title"] = "Pago del pedido " + c.Codigo;
+    var instrucciones = Config["Pagos:Instrucciones"];
+    var ultimo = Model.Pagos.FirstOrDefault();
+}
+<a asp-action="Index" class="text-decoration-none d-inline-block mb-3"><i class="bi bi-arrow-left"></i> Mis pagos</a>
+<header class="page-head">
+    <div>
+        <h1>Pedido @c.Codigo <span id="estadoPagoBadge"></span></h1>
+        <p class="text-muted mb-0">Realizado el @c.FechaCompra.ToString("dd/MM/yyyy HH:mm") ·
+            <a asp-controller="MisPedidos" asp-action="Detalle" asp-route-id="@c.CompraId">ver detalle del pedido</a></p>
+    </div>
+</header>
+
+<div class="cart-layout">
+    <div>
+        @if (c.EstadoPago == "Rechazado" && ultimo?.MotivoRechazo is not null)
+        {
+            <div class="alert alert-danger"><strong>Tu comprobante fue rechazado.</strong> Motivo: @ultimo.MotivoRechazo. Puedes enviar uno nuevo.</div>
+        }
+        @if (Model.PuedePagar)
+        {
+            <div class="card-soft p-4 mb-3">
+                <h5>Registrar pago</h5>
+                <p class="text-muted small">@(string.IsNullOrWhiteSpace(instrucciones) ? "Realiza tu pago por transferencia o billetera digital indicando el código del pedido en la referencia y adjunta aquí tu comprobante. Consulta al administrador los datos de la cuenta de destino." : instrucciones)</p>
+                <form id="frmPago" novalidate>
+                    <input type="hidden" id="compraId" name="compraId" value="@c.CompraId" />
+                    <div class="alert alert-danger form-alert d-none py-2"></div>
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label" for="metodoPago">Método de pago</label>
+                            <select id="metodoPago" name="metodoPago" class="form-select" required>
+                                <option value="">Selecciona…</option>
+                                @foreach (var m in MetodosPago.Todos) { <option value="@m">@(m == "Deposito" ? "Depósito" : m)</option> }
+                            </select>
+                            <div class="invalid-feedback" data-error-for="metodoPago">Selecciona el método de pago.</div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" for="numeroOperacion">Número de operación</label>
+                            <input type="text" id="numeroOperacion" name="numeroOperacion" class="form-control" required minlength="4" maxlength="40" pattern="[A-Za-z0-9\-_/\.]{4,40}" autocomplete="off" />
+                            <div class="invalid-feedback" data-error-for="numeroOperacion">Ingresa el número de operación (4 a 40 caracteres, sin espacios).</div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" for="fechaPago">Fecha del pago</label>
+                            <input type="date" id="fechaPago" name="fechaPago" class="form-control" required min="@c.FechaCompra.AddDays(-1).ToString("yyyy-MM-dd")" max="@DateTime.Today.ToString("yyyy-MM-dd")" />
+                            <div class="invalid-feedback" data-error-for="fechaPago">Indica la fecha en que realizaste el pago.</div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Importe a pagar</label>
+                            <div class="form-control bg-light fw-bold">S/ @c.Importe.ToString("N2")</div>
+                            <div class="form-text">Lo calcula el sistema; no se puede modificar.</div>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label" for="comprobante">Comprobante (PDF, JPG o PNG · máx. 5 MB)</label>
+                            <input type="file" id="comprobante" name="comprobante" class="form-control" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" required />
+                            <div class="invalid-feedback" data-error-for="comprobante">Adjunta tu comprobante en PDF, JPG o PNG de hasta 5 MB.</div>
+                            <div id="preview" class="mt-2"></div>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-chacra mt-3"><i class="bi bi-send"></i> Enviar comprobante</button>
+                </form>
+            </div>
+        }
+        else if (c.EstadoCompra == "Cancelada")
+        {
+            <div class="alert alert-secondary">Este pedido fue cancelado y no requiere pago.</div>
+        }
+        else if (c.EstadoPago == "Aprobado")
+        {
+            <div class="alert alert-success"><i class="bi bi-check-circle"></i> Tu pago fue aprobado. ¡Gracias!</div>
+        }
+        else
+        {
+            <div class="alert alert-info"><i class="bi bi-hourglass-split"></i> Tu comprobante está siendo revisado por el administrador. Te mostraremos aquí el resultado.</div>
+        }
+
+        <div class="card-soft">
+            <div class="p-4 pb-2"><h5 class="mb-0">Pagos enviados</h5></div>
+            @if (Model.Pagos.Count == 0)
+            {
+                <div class="empty-state"><i class="bi bi-receipt"></i><div>Aún no has enviado ningún comprobante.</div></div>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-modern align-middle mb-0">
+                        <thead><tr><th>Fecha</th><th>Método</th><th>N.º operación</th><th class="text-end">Importe</th><th>Estado</th><th></th></tr></thead>
+                        <tbody>
+                        @foreach (var p in Model.Pagos)
+                        {
+                            <tr>
+                                <td>@p.FechaRegistro.ToString("dd/MM/yyyy HH:mm")</td>
+                                <td>@p.MetodoPago</td>
+                                <td>@p.NumeroOperacion</td>
+                                <td class="text-end">S/ @p.Importe.ToString("N2")</td>
+                                <td><span class="badge estado-pago" data-estado="@p.Estado"></span>@if (p.Estado == "Rechazado" && p.MotivoRechazo is not null) { <div class="small text-danger">@p.MotivoRechazo</div> }</td>
+                                <td class="text-end"><a class="btn btn-sm btn-outline-success" target="_blank" rel="noopener" asp-controller="Comprobantes" asp-action="Ver" asp-route-id="@p.PagoId"><i class="bi bi-file-earmark-text"></i> Comprobante</a></td>
+                            </tr>
+                        }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+
+    <aside class="summary-card">
+        <h5 class="mb-3">Datos del pedido</h5>
+        <div class="summary-row"><span>Código</span><strong>@c.Codigo</strong></div>
+        <div class="summary-row"><span>Estado del pedido</span><partial name="_EstadoBadge" model="@c.EstadoCompra" /></div>
+        <div class="summary-row summary-total"><span>@(c.EstadoPago == "Aprobado" ? "Importe pagado" : "Importe pendiente")</span><span>S/ @c.Importe.ToString("N2")</span></div>
+        <p class="small text-muted mt-3 mb-0">Indica el código <strong>@c.Codigo</strong> como referencia al realizar tu pago.</p>
+    </aside>
+</div>
+
+@section Scripts {
+    <script>window.PAGE = { estadoPago: "@c.EstadoPago" };</script>
+    <script src="~/js/pages/pago-compra.js" asp-append-version="true"></script>
+}

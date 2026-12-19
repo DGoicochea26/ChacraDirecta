@@ -1,0 +1,106 @@
+@{
+    ViewData["Title"] = "Usuarios";
+}
+<header class="page-head">
+    <div>
+        <h1>Usuarios</h1>
+        <p class="text-muted mb-0">Cuentas del sistema, roles y perfiles de productor.</p>
+    </div>
+    <button class="btn btn-chacra" id="btnNew"><i class="bi bi-plus-lg"></i> Nuevo usuario</button>
+</header>
+<div class="card-soft">
+    <div class="toolbar">
+        <div class="input-group search-box">
+            <span class="input-group-text bg-white"><i class="bi bi-search"></i></span>
+            <input type="search" id="fQ" class="form-control" placeholder="Buscar por nombre o correo…" autocomplete="off" />
+        </div>
+        <select id="fRol" class="form-select"><option value="">Todos los roles</option></select>
+        <select id="fEstado" class="form-select"><option value="">Todos los estados</option><option value="true">Activos</option><option value="false">Inactivos</option></select>
+        <button type="button" class="btn btn-outline-secondary" data-clear-filters title="Limpiar filtros"><i class="bi bi-x-circle"></i> Limpiar</button>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-modern align-middle">
+            <thead><tr><th>Usuario</th><th>Rol</th><th>Teléfono</th><th>Registro</th><th>Estado</th><th></th></tr></thead>
+            <tbody id="tbl"></tbody>
+        </table>
+    </div>
+    <partial name="_TableFooter" />
+</div>
+
+<div class="modal fade" id="mdlForm" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <form class="modal-content" id="frm" novalidate>
+            <div class="modal-header">
+                <h5 class="modal-title"></h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+            </div>
+            <div class="modal-body">
+                <div class="alert alert-danger form-alert d-none py-2"></div>
+<input type="hidden" id="usuarioId" name="usuarioId" />
+<div class="row g-3">
+<div class="col-md-6">
+<label class="form-label" for="nombres">Nombres</label>
+<input type="text" id="nombres" name="nombres" class="form-control" required maxlength="80" />
+<div class="invalid-feedback" data-error-for="nombres">Ingresa los nombres.</div>
+</div>
+<div class="col-md-6">
+<label class="form-label" for="apellidos">Apellidos</label>
+<input type="text" id="apellidos" name="apellidos" class="form-control" required maxlength="80" />
+<div class="invalid-feedback" data-error-for="apellidos">Ingresa los apellidos.</div>
+</div>
+<div class="col-md-7">
+<label class="form-label" for="email">Correo electrónico</label>
+<input type="email" id="email" name="email" class="form-control" required maxlength="120" autocomplete="off" />
+<div class="invalid-feedback" data-error-for="email">Ingresa un correo válido.</div>
+</div>
+<div class="col-md-5">
+<label class="form-label" for="telefono">Teléfono (opcional)</label>
+<input type="text" id="telefono" name="telefono" class="form-control" maxlength="9" pattern="\d{9}" inputmode="numeric" />
+<div class="invalid-feedback" data-error-for="telefono">El teléfono debe tener 9 dígitos.</div>
+</div>
+<div class="col-md-5">
+<label class="form-label" for="rolId">Rol</label>
+<select id="rolId" name="rolId" class="form-select" required><option value="">Selecciona…</option></select>
+<div class="invalid-feedback" data-error-for="rolId">Selecciona un rol.</div>
+</div>
+<div class="col-md-7">
+<label class="form-label" for="password">Contraseña <small class="text-muted fw-normal" id="pwdHint"></small></label>
+<input type="password" id="password" name="password" class="form-control" maxlength="60" minlength="8" pattern="(?=.*[A-Za-z])(?=.*\d).{8,60}" autocomplete="new-password" />
+<div class="invalid-feedback" data-error-for="password">Mínimo 8 caracteres, con letras y números.</div>
+</div>
+<div id="grpProductor" class="col-12 d-none"><div class="border rounded-3 p-3 bg-light"><div class="fw-semibold mb-2"><i class="bi bi-person-workspace"></i> Perfil de productor</div><div class="row g-3">
+<div class="col-md-6">
+<label class="form-label" for="nombreChacra">Nombre de la chacra</label>
+<input type="text" id="nombreChacra" name="nombreChacra" class="form-control" maxlength="100" />
+<div class="invalid-feedback" data-error-for="nombreChacra">Ingresa el nombre de la chacra.</div>
+</div>
+<div class="col-md-6">
+<label class="form-label" for="ubicacion">Ubicación</label>
+<input type="text" id="ubicacion" name="ubicacion" class="form-control" maxlength="120" />
+<div class="invalid-feedback" data-error-for="ubicacion">Ingresa la ubicación.</div>
+</div>
+<div class="col-12">
+<label class="form-label" for="descripcionChacra">Descripción</label>
+<textarea id="descripcionChacra" name="descripcionChacra" class="form-control" rows="2" maxlength="300"></textarea>
+<div class="invalid-feedback" data-error-for="descripcionChacra">Máximo 300 caracteres.</div>
+</div>
+<div class="col-12"><label class="form-label">Zonas en las que reparte</label><div class="zonas-box" id="zonasBox"></div></div>
+</div></div></div>
+<div class="col-12"><div class="form-check form-switch">
+    <input class="form-check-input" type="checkbox" id="activo" name="activo" checked />
+    <label class="form-check-label" for="activo">Usuario activo</label>
+</div></div>
+</div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancelar</button>
+                <button type="submit" class="btn btn-chacra"><i class="bi bi-check-lg"></i> Guardar</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <script>window.PAGE = { userId: @(User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value ?? "0") };</script>
+    <script src="~/js/pages/usuarios.js" asp-append-version="true"></script>
+}

@@ -1,0 +1,15 @@
+@{
+    ViewData["Title"] = "Mi carrito";
+}
+<header class="page-head">
+    <div>
+        <h1>Mi carrito</h1>
+        <p class="text-muted mb-0">Revisa tus productos y cantidades antes de continuar.</p>
+    </div>
+    <a class="btn btn-outline-success" asp-controller="Catalogo" asp-action="Index"><i class="bi bi-plus-lg"></i> Seguir comprando</a>
+</header>
+<div id="cartRoot"><div class="text-center text-muted py-5"><span class="spinner-border spinner-border-sm text-success me-2"></span>Cargando carrito…</div></div>
+
+@section Scripts {
+    <script src="~/js/pages/carrito.js" asp-append-version="true"></script>
+}

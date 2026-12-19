@@ -1,0 +1,37 @@
+@{
+    ViewData["Title"] = "Mis pagos";
+}
+<header class="page-head">
+    <div>
+        <h1>Mis pagos</h1>
+        <p class="text-muted mb-0">Paga tus pedidos y sigue la revisión de tus comprobantes.</p>
+    </div>
+</header>
+<div class="card-soft">
+    <div class="toolbar">
+        <div class="input-group search-box">
+            <span class="input-group-text bg-white"><i class="bi bi-search"></i></span>
+            <input type="search" id="fQ" class="form-control" placeholder="Buscar por código (CD-…)" autocomplete="off" />
+        </div>
+        <select id="fEstado" class="form-select">
+            <option value="">Todos los estados</option>
+            <option value="Pendiente">Pendiente de pago</option>
+            <option value="Enviado">Comprobante enviado</option>
+            <option value="EnRevision">En revisión</option>
+            <option value="Aprobado">Pago aprobado</option>
+            <option value="Rechazado">Pago rechazado</option>
+        </select>
+        <button type="button" class="btn btn-outline-secondary" data-clear-filters><i class="bi bi-x-circle"></i> Limpiar</button>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-modern align-middle">
+            <thead><tr><th>Pedido</th><th>Fecha</th><th>Importe a pagar</th><th>Estado del pago</th><th></th></tr></thead>
+            <tbody id="tbl"></tbody>
+        </table>
+    </div>
+    <partial name="_TableFooter" />
+</div>
+
+@section Scripts {
+    <script src="~/js/pages/pagos.js" asp-append-version="true"></script>
+}

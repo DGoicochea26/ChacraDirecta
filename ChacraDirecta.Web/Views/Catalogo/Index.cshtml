@@ -1,0 +1,36 @@
+@{
+    ViewData["Title"] = "Catálogo";
+    var esCliente = User.IsInRole(Roles.Cliente);
+}
+<header class="page-head">
+    <div>
+        <h1>Catálogo de productos</h1>
+        <p class="text-muted mb-0">Cosechas frescas disponibles hoy, directo de cada chacra.</p>
+    </div>
+    @if (esCliente)
+    {
+        <a class="btn btn-outline-success" asp-controller="Carrito" asp-action="Index"><i class="bi bi-cart3"></i> Ver mi carrito</a>
+    }
+</header>
+<div class="card-soft">
+    <div class="toolbar">
+        <div class="input-group search-box">
+            <span class="input-group-text bg-white"><i class="bi bi-search"></i></span>
+            <input type="search" id="fQ" class="form-control" placeholder="Buscar producto o chacra…" autocomplete="off" />
+        </div>
+        <select id="fZona" class="form-select"><option value="">Todas las zonas</option></select>
+        <select id="fOrden" class="form-select">
+            <option value="">Ordenar por nombre</option>
+            <option value="precio_asc">Precio: menor a mayor</option>
+            <option value="precio_desc">Precio: mayor a menor</option>
+        </select>
+    </div>
+    <div class="chips pt-3" id="chips"></div>
+    <div class="product-grid" id="grid"></div>
+    <partial name="_TableFooter" />
+</div>
+
+@section Scripts {
+    <script>window.PAGE = { esCliente: @(esCliente ? "true" : "false") };</script>
+    <script src="~/js/pages/catalogo.js" asp-append-version="true"></script>
+}

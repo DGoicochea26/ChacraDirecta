@@ -1,0 +1,103 @@
+@model CatalogoDetalle
+@{
+    var p = Model.Producto;
+    ViewData["Title"] = p.Nombre;
+    var esCliente = User.IsInRole(Roles.Cliente);
+    var entero = Unidades.EsEntera(p.UnidadMedida);
+}
+<a asp-action="Index" class="text-decoration-none d-inline-block mb-3"><i class="bi bi-arrow-left"></i> Volver al catálogo</a>
+<div class="card-soft p-4 mb-3">
+    <div class="detail-hero">
+        <div>
+            @if (!string.IsNullOrEmpty(p.ImagenUrl))
+            {
+                <img class="detail-img" src="@p.ImagenUrl" alt="@p.Nombre" onerror="this.outerHTML='<div class=&quot;detail-ph&quot;><i class=&quot;bi bi-basket&quot;></i></div>'" />
+            }
+            else
+            {
+                <div class="detail-ph"><i class="bi bi-basket"></i></div>
+            }
+        </div>
+        <div>
+            <span class="badge badge-ok">@p.Categoria</span>
+            <h1 class="h2 mt-2">@p.Nombre</h1>
+            <p class="text-muted">@(string.IsNullOrWhiteSpace(p.Descripcion) ? "Sin descripción." : p.Descripcion)</p>
+            <p class="mb-1"><strong>Unidad de venta:</strong> @p.UnidadMedida</p>
+            <div class="card-soft border p-3 mt-3">
+                <div class="fw-semibold"><i class="bi bi-person-workspace text-chacra"></i> @p.Productor</div>
+                <div class="text-muted small"><i class="bi bi-geo-alt"></i> @p.Ubicacion</div>
+                @if (!string.IsNullOrWhiteSpace(p.DescripcionProductor)) { <div class="small mt-1">@p.DescripcionProductor</div> }
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card-soft mb-3">
+    <div class="p-4 pb-2">
+        <h5 class="mb-0">Lotes disponibles</h5>
+        <small class="text-muted">Cada lote tiene su fecha de cosecha, vencimiento y precio.</small>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-modern align-middle mb-0">
+            <thead><tr><th>Cosecha</th><th>Vence</th><th>Precio</th><th>Disponible</th><th></th>@if (esCliente) { <th style="min-width:210px">Cantidad</th> }</tr></thead>
+            <tbody>
+            @foreach (var l in Model.Lotes)
+            {
+                <tr>
+                    <td>@l.FechaCosecha.ToString("dd/MM/yyyy")</td>
+                    <td>@l.FechaVencimiento.ToString("dd/MM/yyyy")</td>
+                    <td class="fw-semibold">S/ @l.PrecioUnitario.ToString("N2") <small class="text-muted fw-normal">/ @p.UnidadMedida</small></td>
+                    <td>@l.StockActual.ToString("0.##") @p.UnidadMedida</td>
+                    <td>@if (l.Estado == "Por vencer") { <span class="badge badge-warn">Por vencer</span> } else { <span class="badge badge-ok">Fresco</span> }</td>
+                    @if (esCliente)
+                    {
+                        <td>
+                            <div class="input-group input-group-sm">
+                                <input type="number" class="form-control qty-input" value="1" min="@(entero ? "1" : "0.5")" max="@l.StockActual.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)" step="@(entero ? "1" : "0.5")" aria-label="Cantidad" />
+                                <button type="button" class="btn btn-chacra btn-add-lote" data-lote="@l.LoteId"><i class="bi bi-cart-plus"></i> Agregar</button>
+                            </div>
+                        </td>
+                    }
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+    @if (!esCliente)
+    {
+        <div class="p-3 text-muted small"><i class="bi bi-info-circle"></i> Vista previa del administrador: solo los clientes pueden comprar.</div>
+    }
+</div>
+
+<div class="card-soft p-4">
+    <h5>Zonas de reparto de @p.Productor</h5>
+    @if (Model.Zonas.Count == 0)
+    {
+        <p class="text-muted mb-0">Este productor aún no tiene zonas de reparto asignadas.</p>
+    }
+    else
+    {
+        <ul class="list-unstyled mb-0">
+            @foreach (var z in Model.Zonas)
+            {
+                <li class="py-1"><i class="bi bi-truck text-chacra"></i> @z.Nombre · envío S/ @z.CostoEnvio.ToString("N2")</li>
+            }
+        </ul>
+    }
+</div>
+
+@section Scripts {
+    <script>
+        $(function () {
+            $('.btn-add-lote').on('click', function () {
+                var $b = $(this), $q = $b.closest('.input-group').find('.qty-input');
+                if (!$q[0].checkValidity() || !$q.val()) {
+                    chacra.toast('Ingresa una cantidad válida (entre ' + $q.attr('min') + ' y ' + $q.attr('max') + ').', 'danger');
+                    return;
+                }
+                $b.prop('disabled', true);
+                chacra.cart.add(parseInt($b.data('lote'), 10), parseFloat($q.val())).always(function () { $b.prop('disabled', false); });
+            });
+        });
+    </script>
+}

@@ -1,0 +1,84 @@
+@{
+    var esAdmin = User.IsInRole(Roles.Administrador);
+    ViewData["Title"] = esAdmin ? "Supervisión de pedidos" : "Pedidos recibidos";
+}
+<header class="page-head">
+    <div>
+        <h1>@(esAdmin ? "Supervisión de pedidos" : "Pedidos recibidos")</h1>
+        <p class="text-muted mb-0">@(esAdmin ? "Consulta todas las operaciones de la plataforma. Los cambios de estado los realiza cada productor." : "Atiende los pedidos que contienen tus productos.")</p>
+    </div>
+</header>
+
+<div class="row g-3 mb-3 kpi-row">
+    <div class="col-6 col-xl-3"><div class="stat-card warn"><div class="stat-icon"><i class="bi bi-hourglass-split"></i></div><div><div class="stat-value" id="kPend">–</div><div class="stat-label">Pendientes</div></div></div></div>
+    <div class="col-6 col-xl-3"><div class="stat-card"><div class="stat-icon"><i class="bi bi-box-seam"></i></div><div><div class="stat-value" id="kProc">–</div><div class="stat-label">En proceso</div></div></div></div>
+    <div class="col-6 col-xl-3"><div class="stat-card"><div class="stat-icon"><i class="bi bi-check2-circle"></i></div><div><div class="stat-value" id="kEnt">–</div><div class="stat-label">Entregados</div></div></div></div>
+    <div class="col-6 col-xl-3"><div class="stat-card"><div class="stat-icon"><i class="bi bi-cash-coin"></i></div><div><div class="stat-value" id="kImp">–</div><div class="stat-label">Importe vendido · <span id="kCer">0</span> cerrados</div></div></div></div>
+</div>
+
+<div class="card-soft">
+    <div class="toolbar">
+        <div class="input-group search-box">
+            <span class="input-group-text bg-white"><i class="bi bi-search"></i></span>
+            <input type="search" id="fQ" class="form-control" placeholder="Código o cliente…" autocomplete="off" />
+        </div>
+        <select id="fEstado" class="form-select">
+            <option value="">Todos los estados</option>
+            <option>Pendiente</option><option>Aceptado</option><option>Preparado</option>
+            <option>Entregado</option><option>Rechazado</option><option>Cancelado</option>
+        </select>
+        @if (esAdmin) { <select id="fProductor" class="form-select"><option value="">Todos los productores</option></select> }
+        <input type="date" id="fDesde" class="form-control w-auto" title="Compras desde" />
+        <input type="date" id="fHasta" class="form-control w-auto" title="Compras hasta" />
+        <button type="button" class="btn btn-outline-secondary" data-clear-filters><i class="bi bi-x-circle"></i> Limpiar</button>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-modern align-middle">
+            <thead><tr><th>Código</th><th>Fecha</th><th>Cliente</th>@if (esAdmin) { <th>Productor</th> }<th>Productos</th><th>Entrega</th><th>Subtotal</th><th>Estado</th><th>Pago</th><th></th></tr></thead>
+            <tbody id="tbl"></tbody>
+        </table>
+    </div>
+    <partial name="_TableFooter" />
+</div>
+
+<div class="modal fade" id="mdlPedido" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Detalle del pedido</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+            </div>
+            <div class="modal-body" id="pedBody"></div>
+            <div class="modal-footer" id="pedFooter"></div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="mdlMotivo" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <form class="modal-content" id="frmMotivo" novalidate>
+            <div class="modal-header">
+                <h5 class="modal-title" id="motivoTitulo">Motivo</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+            </div>
+            <div class="modal-body">
+                <div class="alert alert-danger form-alert d-none py-2"></div>
+                <input type="hidden" id="motPedido" />
+                <input type="hidden" id="motEstado" />
+                <p class="text-muted small" id="motAviso"></p>
+                <label class="form-label" for="motivo">Motivo (lo verá el cliente)</label>
+                <textarea id="motivo" name="motivo" class="form-control" rows="3" maxlength="200" required></textarea>
+                <div class="invalid-feedback" data-error-for="motivo">Indica el motivo (máximo 200 caracteres).</div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-light" data-bs-dismiss="modal">Volver</button>
+                <button type="submit" class="btn btn-danger"><i class="bi bi-x-circle"></i> Confirmar</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <script>window.PAGE = { esAdmin: @(esAdmin ? "true" : "false") };</script>
+    <script src="~/js/pages/pedidos.js" asp-append-version="true"></script>
+}
